@@ -1,0 +1,62 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: btp-tender-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-btp_tender}
+      POSTGRES_USER: ${POSTGRES_USER:-btp_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-btp_password}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init-db.sql:/docker-entrypoint-initdb.d/init-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-btp_user} -d ${POSTGRES_DB:-btp_tender}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - btp-tender-net
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: btp-tender-rabbitmq
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-guest}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASS:-guest}
+    ports:
+      - "${RABBITMQ_PORT:-5672}:5672"
+      - "${RABBITMQ_MGMT_PORT:-15672}:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - btp-tender-net
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0
+    container_name: btp-tender-keycloak
+    restart: unless-stopped
+    command: start-dev
+    environment:
+      KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN:-admin}
+      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-admin}
+    ports:
+      - "${KEYCLOAK_PORT:-8180}:8080"
+    networks:
+      - btp-tender-net
+
+volumes:
+  postgres_data:
+  rabbitmq_data:
+
+networks:
+  btp-tender-net:
+    driver: bridge
