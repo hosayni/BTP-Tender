@@ -1,5 +1,6 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Layout } from "./components/Layout";
+import { AnalyseIA } from "./pages/AnalyseIA";
 import { AppelsOffresPage } from "./pages/AppelsOffresPage";
 import { PlaceholderPage } from "./pages/PlaceholderPage";
 
@@ -27,15 +28,7 @@ export function App() {
             }
           />
           <Route path="/appels-offres" element={<AppelsOffresPage />} />
-          <Route
-            path="/analyse-ia"
-            element={
-              <PlaceholderPage
-                title="Analyse IA des Documents"
-                description="Extraction OCR, résumé des clauses critiques du CPS et détection des pièces éliminatoires."
-              />
-            }
-          />
+          <Route path="/analyse-ia" element={<AnalyseIA />} />
           <Route
             path="/matching"
             element={
