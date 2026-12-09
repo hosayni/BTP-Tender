@@ -1,7 +1,11 @@
 fastapi
 uvicorn[standard]
+python-multipart
 pika
 pypdf
+pdfplumber
+pdf2image
+Pillow
 pytesseract
 psycopg2-binary>=2.9.10
 pytest
