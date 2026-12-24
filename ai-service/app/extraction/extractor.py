@@ -69,6 +69,24 @@ _QUALIF_INLINE_PATTERNS: list[re.Pattern[str]] = [
     re.compile(r"ISO\s*\d{4,5}(?::\d{4})?", re.IGNORECASE),
 ]
 
+_ELIMINATORY_RE = re.compile(
+    r"(?:"
+    r"sous\s+peine\s+d['’](?:[ée]limination|rejet|irrecevabilit[ée])|"
+    r"(?:clause|motif|condition)s?\s+[ée]liminatoire[s]?|"
+    r"[ée]limination\s+(?:imm[ée]diate|automatique|du\s+concurrent)|"
+    r"entraînera\s+le\s+rejet|sera\s+(?:[ée]cart[ée]|rejet[ée]|[ée]limin[ée])|"
+    r"تحت\s+طائلة\s+الإقصاء|يقصى\s+كل\s+متنافس"
+    r")",
+    re.IGNORECASE,
+)
+
+_EXECUTION_DELAY_RE = re.compile(
+    r"(?:d[ée]lai\s+d['’]ex[ée]cution(?:\s+des\s+travaux)?|مدة\s+الإنجاز)"
+    r"\s*(?:est\s+fix[ée]\s+[àa]|[:\-])?\s*"
+    r"(\d{1,3}\s*(?:mois|jours?|semaines?|ans?|أشهر|يوما|يوم))",
+    re.IGNORECASE,
+)
+
 _SECTION_BREAK_RE = re.compile(
     r"^(?:article\s+\d+|chapitre\s+\d+|section\s+\d+|[IVXLCDM]+\.\s+.+|"
     r"(?:exigences?|sp[ée]cifications?|crit[èe]res?|qualifications?|classification|"
@@ -390,11 +408,30 @@ def extract_tender_requirements(
 
     inferred_type = _infer_document_type(text, document_type)
 
+    clauses_eliminatoires = _deduplicate(
+        [
+            line.strip()
+            for line in lines
+            if 8 <= len(line.strip()) <= 260 and _ELIMINATORY_RE.search(line)
+        ]
+    )
+
+    delay_match = _EXECUTION_DELAY_RE.search(text)
+    delai_execution = delay_match.group(1).strip() if delay_match else None
+
+    matching_payload = {
+        "qualificationsRequises": qualifications_requises,
+        "capaciteFinanciereMin": ca_min,
+        "cautionProvisoire": caution_prov,
+        "piecesExigees": pieces_administratives,
+    }
+
     return {
         "document_type": inferred_type,
         "reference_ao": reference_ao,
         "objet": objet,
         "organisme": organisme,
+        "delai_execution": delai_execution,
         "exigences_techniques": exigences_techniques,
         "qualifications_requises": qualifications_requises,
         "qualifications": qualifications_requises,
@@ -410,8 +447,10 @@ def extract_tender_requirements(
         "estimation_cout": estimation_cout,
         "pieces_administratives": pieces_administratives,
         "pieces_dossier": pieces_administratives,
+        "clauses_eliminatoires": clauses_eliminatoires,
         "date_limite_depot": date_limite_depot,
         "date_limite_brute": date_limite_brute,
+        "matching_payload": matching_payload,
         "longueur_texte": len(text),
         "extraction_mode": "heuristic_nlp",
     }

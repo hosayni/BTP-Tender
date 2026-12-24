@@ -65,6 +65,19 @@ def test_extract_moroccan_btp_tender_french_document():
 
     assert extracted["date_limite_depot"] == "2026-12-30T10:00:00"
     assert extracted["longueur_texte"] > 100
+    assert extracted["matching_payload"]["capaciteFinanciereMin"] == 15_000_000.0
+    assert extracted["matching_payload"]["cautionProvisoire"] == 250_000.0
+
+
+def test_extract_eliminatory_clauses_and_execution_delay():
+    text = """
+    Délai d'exécution des travaux : 12 mois
+    Toute offre ne comportant pas la caution provisoire sera rejetée sous peine d'élimination.
+    L'absence de certificat de qualification entraîne l'élimination immédiate du concurrent.
+    """
+    extracted = extract_tender_requirements(text)
+    assert extracted["delai_execution"] == "12 mois"
+    assert len(extracted["clauses_eliminatoires"]) == 2
 
 
 def test_extract_bilingual_arabic_and_french_dates_and_millions():
