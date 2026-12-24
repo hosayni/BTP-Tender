@@ -2,6 +2,8 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Layout } from "./components/Layout";
 import { AnalyseIA } from "./pages/AnalyseIA";
 import { AppelsOffresPage } from "./pages/AppelsOffresPage";
+import { EntrepriseProfilPage } from "./pages/EntrepriseProfilPage";
+import { MatchingPage } from "./pages/MatchingPage";
 import { PlaceholderPage } from "./pages/PlaceholderPage";
 
 export function App() {
@@ -18,26 +20,10 @@ export function App() {
               />
             }
           />
-          <Route
-            path="/entreprise"
-            element={
-              <PlaceholderPage
-                title="Profil Entreprise"
-                description="Gestion des qualifications, classifications BTP, chiffre d'affaires et références techniques."
-              />
-            }
-          />
+          <Route path="/entreprise" element={<EntrepriseProfilPage />} />
           <Route path="/appels-offres" element={<AppelsOffresPage />} />
           <Route path="/analyse-ia" element={<AnalyseIA />} />
-          <Route
-            path="/matching"
-            element={
-              <PlaceholderPage
-                title="Matching Sémantique"
-                description="Calcul de compatibilité vectorielle pgvector entre votre entreprise et les appels d'offres."
-              />
-            }
-          />
+          <Route path="/matching" element={<MatchingPage />} />
           <Route
             path="/checklist"
             element={
