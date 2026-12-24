@@ -5,6 +5,8 @@ WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends \
     tesseract-ocr \
     tesseract-ocr-fra \
+    tesseract-ocr-ara \
+    poppler-utils \
     libpq-dev \
     && rm -rf /var/lib/apt/lists/*
 

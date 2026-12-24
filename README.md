@@ -124,3 +124,12 @@ Build de production :
 cd frontend
 npm run build
 ```
+
+---
+
+## Workflow Git
+
+- **`dev`** est la branche officielle de développement (branche par défaut du dépôt).
+- Tout développement part de `dev` via une branche dédiée (`feature/<nom>`, `fix/<nom>`), puis est fusionné dans `dev` par **Pull Request**.
+- **`main`** est protégée et réservée aux releases validées par **Pull Request depuis `dev`** (aucun push direct sur `main`, au moins 1 approbation requise et vérifications CI vertes).
+
