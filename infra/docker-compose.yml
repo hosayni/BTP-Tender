@@ -44,12 +44,14 @@ services:
     image: quay.io/keycloak/keycloak:26.0
     container_name: btp-tender-keycloak
     restart: unless-stopped
-    command: start-dev
+    command: start-dev --import-realm
     environment:
       KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN:-admin}
       KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-admin}
     ports:
       - "${KEYCLOAK_PORT:-8180}:8080"
+    volumes:
+      - ./keycloak/btptender-realm.json:/opt/keycloak/data/import/btptender-realm.json:ro
     networks:
       - btp-tender-net
 
