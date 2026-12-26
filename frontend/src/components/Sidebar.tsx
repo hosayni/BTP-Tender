@@ -7,8 +7,21 @@ import {
   GitCompareArrows,
   HardHat,
   LayoutDashboard,
+  LogIn,
+  LogOut,
+  UserCircle2,
 } from "lucide-react";
 import { NavLink } from "react-router-dom";
+import { useAuth } from "../auth/AuthContext";
+import type { RoleUtilisateur } from "../types/entreprise";
+
+const ROLE_LABELS: Record<RoleUtilisateur, string> = {
+  ADMIN_PLATEFORME: "Admin Plateforme",
+  ADMIN_ENTREPRISE: "Admin Entreprise",
+  RESP_MARCHES: "Resp. Marchés",
+  RESP_TECHNIQUE: "Resp. Technique",
+  RESP_ADMIN_FINANCIER: "Resp. Admin & Fin.",
+};
 
 const navItems = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard },
@@ -21,6 +34,9 @@ const navItems = [
 ];
 
 export function Sidebar() {
+  const { authenticated, username, roles, authError, login, logout } = useAuth();
+  const primaryRole = roles[0] ?? null;
+
   return (
     <aside className="flex w-64 shrink-0 flex-col bg-slate-900 text-slate-100">
       <div className="flex items-center gap-3 border-b border-slate-800 px-6 py-5">
@@ -57,8 +73,53 @@ export function Sidebar() {
         ))}
       </nav>
 
-      <div className="border-t border-slate-800 px-6 py-4 text-xs text-slate-400">
-        Monorepo PFA • Phase 5
+      <div className="space-y-3 border-t border-slate-800 px-4 py-4">
+        {authenticated ? (
+          <div className="flex items-center gap-2.5">
+            <UserCircle2 className="h-8 w-8 shrink-0 text-amber-400" />
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-medium text-white">
+                {username ?? "Utilisateur"}
+              </p>
+              {primaryRole && (
+                <span className="mt-0.5 inline-block rounded-full bg-amber-500/20 px-2 py-0.5 text-[11px] font-medium text-amber-300">
+                  {ROLE_LABELS[primaryRole]}
+                </span>
+              )}
+            </div>
+          </div>
+        ) : (
+          <div className="text-xs text-slate-400">
+            <p className="font-medium text-slate-300">Session non connectée</p>
+            {authError && (
+              <p className="mt-1 text-[11px] text-amber-300/90">
+                Keycloak indisponible
+              </p>
+            )}
+          </div>
+        )}
+
+        <button
+          type="button"
+          onClick={() => void (authenticated ? logout() : login())}
+          className={`flex w-full items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${
+            authenticated
+              ? "bg-slate-800 text-slate-200 hover:bg-slate-700 hover:text-white"
+              : "bg-amber-500 text-slate-950 hover:bg-amber-400"
+          }`}
+        >
+          {authenticated ? (
+            <>
+              <LogOut className="h-3.5 w-3.5" />
+              <span>Se déconnecter</span>
+            </>
+          ) : (
+            <>
+              <LogIn className="h-3.5 w-3.5" />
+              <span>Se connecter</span>
+            </>
+          )}
+        </button>
       </div>
     </aside>
   );
