@@ -15,6 +15,8 @@ from app.pipeline import analyze_pdf_bytes, analyze_raw_text
 
 logger = logging.getLogger(__name__)
 
+AO_ANALYSIS_COMPLETED_QUEUE = "ao.analysis.completed.queue"
+
 
 def _build_connection_parameters() -> pika.ConnectionParameters:
     credentials = pika.PlainCredentials(settings.rabbitmq_user, settings.rabbitmq_pass)
@@ -41,9 +43,14 @@ def setup_rabbitmq_topology(channel) -> None:
         exchange=settings.ao_exchange,
         routing_key=settings.ao_document_routing_key,
     )
-    channel.queue_declare(queue=settings.ao_analysis_completed_queue, durable=True)
+    # L'ancienne valeur par défaut utilisait la clé de routage comme nom de file.
+    # Utiliser la file consommée par Spring pour éviter une seconde file sans lecteur.
+    analysis_queue = settings.ao_analysis_completed_queue
+    if analysis_queue == "ao.analysis.completed":
+        analysis_queue = AO_ANALYSIS_COMPLETED_QUEUE
+    channel.queue_declare(queue=analysis_queue, durable=True)
     channel.queue_bind(
-        queue=settings.ao_analysis_completed_queue,
+        queue=analysis_queue,
         exchange=settings.ao_exchange,
         routing_key=settings.ao_analysis_completed_routing_key,
     )
