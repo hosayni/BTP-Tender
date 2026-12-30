@@ -9,11 +9,14 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import java.util.Map;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 @Entity
 @Table(name = "documents_ao")
@@ -39,6 +42,10 @@ public class DocumentAO {
 
     @Column(name = "texte_extrait", columnDefinition = "TEXT")
     private String texteExtrait;
+
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "resume_analyse", columnDefinition = "jsonb")
+    private Map<String, Object> resumeAnalyse;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "appel_offre_id", nullable = false)
