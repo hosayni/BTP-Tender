@@ -9,7 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from app.config import settings
-from app.embeddings.store import search_similar_documents
+from app.embeddings.store import get_embeddings_stats, search_similar_documents
 from app.messaging.consumer import (
     publish_analysis_completed,
     start_consumer_in_background,
@@ -159,3 +159,18 @@ def search_similar_endpoint(payload: SearchSimilarRequest) -> dict[str, Any]:
         "count": len(matches),
         "results": matches,
     }
+
+
+@app.get("/api/ai/stats")
+def embeddings_stats_endpoint() -> dict[str, Any]:
+    """Retourne les statistiques d'indexation vectorielle pgvector."""
+    try:
+        return {"available": True, **get_embeddings_stats()}
+    except Exception as exc:
+        return {
+            "available": False,
+            "documents_count": 0,
+            "chunks_count": 0,
+            "dimension": settings.embedding_dim,
+            "warning": f"PostgreSQL/pgvector indisponible : {exc}",
+        }

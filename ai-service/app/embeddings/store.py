@@ -383,3 +383,28 @@ def search_similar_documents(
     finally:
         if owns_conn:
             active_conn.close()
+
+
+def get_embeddings_stats(conn=None) -> dict[str, Any]:
+    """Retourne le nombre de documents et de vecteurs indexés dans pgvector."""
+    owns_conn = conn is None
+    active_conn = conn if conn is not None else get_db_connection()
+    try:
+        with active_conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT
+                    COUNT(DISTINCT document_id) AS documents_count,
+                    COUNT(*) AS chunks_count
+                FROM document_embeddings;
+                """
+            )
+            row = cur.fetchone()
+        return {
+            "documents_count": int(row[0]) if row else 0,
+            "chunks_count": int(row[1]) if row else 0,
+            "dimension": settings.embedding_dim,
+        }
+    finally:
+        if owns_conn:
+            active_conn.close()

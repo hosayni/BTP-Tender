@@ -129,6 +129,16 @@ def test_analyze_text_and_search_similar_endpoints():
     assert search_resp.json()["count"] == 1
     assert search_resp.json()["results"][0]["document_id"] == 5
 
+    with patch(
+        "app.main.get_embeddings_stats",
+        return_value={"documents_count": 3, "chunks_count": 7, "dimension": 384},
+    ):
+        stats_resp = client.get("/api/ai/stats")
+    assert stats_resp.status_code == 200
+    assert stats_resp.json()["available"] is True
+    assert stats_resp.json()["documents_count"] == 3
+    assert stats_resp.json()["chunks_count"] == 7
+
 
 def test_rabbitmq_topology_and_event_pipeline_publishes_completed_json(tmp_path, monkeypatch):
     pdf_bytes = build_native_pdf_bytes(

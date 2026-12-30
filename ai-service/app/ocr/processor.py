@@ -6,6 +6,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 import pdfplumber
+from PIL import ImageOps
 from pdf2image import convert_from_bytes
 from pypdf import PdfReader
 import pytesseract
@@ -94,10 +95,20 @@ def extract_native_text_from_bytes(pdf_bytes: bytes) -> tuple[str, list[str], in
     return combined, pages, len(pages), method
 
 
+def _preprocess_image_for_ocr(image):
+    """Améliore le contraste d'une page scannée avant passage à Tesseract."""
+    try:
+        gray = image.convert("L")
+        return ImageOps.autocontrast(gray, cutoff=1)
+    except Exception:
+        return image
+
+
 def _ocr_single_image(image, lang: str) -> tuple[str, str]:
     """Exécute pytesseract sur une image avec repli de langue si un pack manque."""
+    prepared = _preprocess_image_for_ocr(image)
     try:
-        text = pytesseract.image_to_string(image, lang=lang)
+        text = pytesseract.image_to_string(prepared, lang=lang)
         return text.strip(), lang
     except TesseractError as exc:
         fallback = settings.ocr_fallback_language
@@ -108,7 +119,7 @@ def _ocr_single_image(image, lang: str) -> tuple[str, str]:
                 exc,
                 fallback,
             )
-            text = pytesseract.image_to_string(image, lang=fallback)
+            text = pytesseract.image_to_string(prepared, lang=fallback)
             return text.strip(), fallback
         raise
 
@@ -171,6 +182,44 @@ def process_pdf_bytes(
         pdf_bytes
     )
     if _has_meaningful_text(native_text):
+        empty_indices = [
+            idx for idx, page_txt in enumerate(native_pages) if not _has_meaningful_text(page_txt, 5)
+        ]
+        if empty_indices and len(native_pages) > 1:
+            target_lang = lang or settings.ocr_languages
+            target_dpi = settings.ocr_dpi
+            ocr_applied_count = 0
+            used_lang: str | None = None
+            merged_pages = list(native_pages)
+            for idx in empty_indices:
+                try:
+                    imgs = convert_from_bytes(
+                        pdf_bytes,
+                        dpi=target_dpi,
+                        first_page=idx + 1,
+                        last_page=idx + 1,
+                    )
+                    if imgs:
+                        page_ocr, used_lang = _ocr_single_image(imgs[0], used_lang or target_lang)
+                        if page_ocr:
+                            merged_pages[idx] = page_ocr
+                            ocr_applied_count += 1
+                except Exception as exc:
+                    logger.debug("OCR sélectif ignoré sur la page %d : %s", idx + 1, exc)
+                    break
+
+            if ocr_applied_count > 0:
+                combined = "\n\n".join(p for p in merged_pages if p).strip()
+                return PdfExtractionResult(
+                    text=combined,
+                    page_count=page_count,
+                    used_ocr=True,
+                    is_scanned=False,
+                    extraction_method=f"{native_method}+ocr_partial",
+                    languages=used_lang,
+                    pages=merged_pages,
+                )
+
         return PdfExtractionResult(
             text=native_text,
             page_count=page_count,

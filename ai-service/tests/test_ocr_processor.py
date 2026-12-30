@@ -67,7 +67,9 @@ def test_empty_pdf_automatically_triggers_ocr_french_and_arabic(tmp_path):
     assert "Secteur A - Classe 1" in result.text
     assert "الضمان المؤقت" in result.text
     mock_convert.assert_called_once()
-    mock_ocr.assert_called_once_with(fake_img, lang="fra+ara")
+    mock_ocr.assert_called_once()
+    assert mock_ocr.call_args.args[0].mode == "L"
+    assert mock_ocr.call_args.kwargs["lang"] == "fra+ara"
 
 
 def test_is_scanned_flag_forces_ocr(tmp_path):
@@ -120,3 +122,32 @@ def test_invalid_inputs_raise_clear_errors(tmp_path):
 
     with pytest.raises(ValueError):
         process_pdf_bytes(b"Not a PDF content")
+
+
+def test_mixed_multipage_pdf_runs_selective_ocr_on_empty_pages():
+    fake_img = Image.new("RGB", (200, 100), color="white")
+
+    with patch(
+        "app.ocr.processor.extract_native_text_from_bytes",
+        return_value=(
+            "Page 1 native cover text",
+            ["Page 1 native cover text", ""],
+            2,
+            "pdfplumber",
+        ),
+    ), patch(
+        "app.ocr.processor.convert_from_bytes", return_value=[fake_img]
+    ) as mock_convert, patch(
+        "app.ocr.processor.pytesseract.image_to_string",
+        return_value="Page 2 scanned requirements",
+    ):
+        result = process_pdf_bytes(b"%PDF-1.4 dummy", is_scanned=False)
+
+    assert result.used_ocr is True
+    assert result.extraction_method == "pdfplumber+ocr_partial"
+    assert "Page 1 native cover text" in result.text
+    assert "Page 2 scanned requirements" in result.text
+    assert result.pages == ["Page 1 native cover text", "Page 2 scanned requirements"]
+    mock_convert.assert_called_once()
+    assert mock_convert.call_args.kwargs["first_page"] == 2
+    assert mock_convert.call_args.kwargs["last_page"] == 2
