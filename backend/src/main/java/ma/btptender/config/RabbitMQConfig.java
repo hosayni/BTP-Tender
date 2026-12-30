@@ -18,6 +18,8 @@ public class RabbitMQConfig {
     public static final String AO_EXCHANGE = "btp.ao.exchange";
     public static final String AO_DOCUMENT_UPLOADED_QUEUE = "ao.document.uploaded.queue";
     public static final String AO_DOCUMENT_UPLOADED_ROUTING_KEY = "ao.document.uploaded";
+    public static final String AO_ANALYSIS_COMPLETED_QUEUE = "ao.analysis.completed.queue";
+    public static final String AO_ANALYSIS_COMPLETED_ROUTING_KEY = "ao.analysis.completed";
 
     @Bean
     public TopicExchange aoExchange() {
@@ -34,6 +36,18 @@ public class RabbitMQConfig {
         return BindingBuilder.bind(aoDocumentUploadedQueue)
                 .to(aoExchange)
                 .with(AO_DOCUMENT_UPLOADED_ROUTING_KEY);
+    }
+
+    @Bean
+    public Queue aoAnalysisCompletedQueue() {
+        return new Queue(AO_ANALYSIS_COMPLETED_QUEUE, true);
+    }
+
+    @Bean
+    public Binding aoAnalysisCompletedBinding(Queue aoAnalysisCompletedQueue, TopicExchange aoExchange) {
+        return BindingBuilder.bind(aoAnalysisCompletedQueue)
+                .to(aoExchange)
+                .with(AO_ANALYSIS_COMPLETED_ROUTING_KEY);
     }
 
     @Bean
