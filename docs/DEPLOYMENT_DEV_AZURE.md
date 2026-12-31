@@ -55,8 +55,8 @@ Dans **GitHub → `hosayni/BTP-Tender` → Settings → Secrets and variables �
 - `VM_SSH_KEY` : clé privée SSH utilisée pour se connecter à la VM
 - `VM_PORT` *(optionnel, défaut `22`)*
 
-### Variables de dépôt
-- `ENABLE_AUTO_DEPLOY` = `true` (déclenche automatiquement `Deploy to Dev VM (Azure)` après chaque succès de `BTP-Tender CI` sur `dev`)
+### Variables de dépôt (optionnelles)
+- `ENABLE_AUTO_DEPLOY` : activé par défaut (mettre à `false` uniquement pour mettre en pause le déploiement automatique après chaque succès de `BTP-Tender CI` sur `dev`)
 - `DEPLOY_PATH` *(optionnel, défaut `/opt/btp-tender`)*
 
 Vous pouvez aussi déclencher un déploiement manuellement depuis **Actions → Deploy to Dev VM (Azure) → Run workflow**.

@@ -20,9 +20,24 @@ jobs:
     runs-on: ubuntu-latest
     if: >-
       github.event_name == 'workflow_dispatch' ||
-      (github.event.workflow_run.conclusion == 'success' && vars.ENABLE_AUTO_DEPLOY == 'true')
+      (github.event.workflow_run.conclusion == 'success' && vars.ENABLE_AUTO_DEPLOY != 'false')
     steps:
+      - name: Check VM SSH credentials
+        id: creds
+        env:
+          VM_HOST: ${{ secrets.VM_HOST }}
+          VM_USER: ${{ secrets.VM_USER }}
+          VM_SSH_KEY: ${{ secrets.VM_SSH_KEY }}
+        run: |
+          if [ -n "$VM_HOST" ] && [ -n "$VM_USER" ] && [ -n "$VM_SSH_KEY" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "Secrets VM_HOST / VM_USER / VM_SSH_KEY non définis : déploiement automatique ignoré."
+          fi
+
       - name: Deploy BTP-Tender (dev) on Azure VM
+        if: steps.creds.outputs.enabled == 'true'
         uses: appleboy/ssh-action@v1.0.3
         env:
           DEPLOY_PATH: ${{ vars.DEPLOY_PATH || '/opt/btp-tender' }}
