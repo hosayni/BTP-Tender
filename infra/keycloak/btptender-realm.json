@@ -1,0 +1,144 @@
+{
+  "realm": "btp-tender",
+  "enabled": true,
+  "displayName": "BTP-Tender",
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": true,
+  "roles": {
+    "realm": [
+      {
+        "name": "ADMIN_PLATEFORME",
+        "description": "Administrateur global de la plateforme BTP-Tender"
+      },
+      {
+        "name": "ADMIN_ENTREPRISE",
+        "description": "Administrateur du profil, des membres et des documents d'une entreprise"
+      },
+      {
+        "name": "RESP_MARCHES",
+        "description": "Responsable des marches (veille AO, analyse IA, matching et suivi)"
+      },
+      {
+        "name": "RESP_TECHNIQUE",
+        "description": "Responsable technique (qualifications et verification des exigences)"
+      },
+      {
+        "name": "RESP_ADMIN_FINANCIER",
+        "description": "Responsable administratif et financier (pieces et capacites financieres)"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "btptender-frontend",
+      "name": "BTP-Tender Frontend (React)",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": false,
+      "rootUrl": "http://localhost:5173",
+      "baseUrl": "http://localhost:5173",
+      "redirectUris": [
+        "http://localhost:5173/*"
+      ],
+      "webOrigins": [
+        "http://localhost:5173"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:5173/*"
+      },
+      "defaultClientScopes": [
+        "web-origins",
+        "acr",
+        "profile",
+        "roles",
+        "email"
+      ],
+      "optionalClientScopes": [
+        "address",
+        "phone",
+        "offline_access",
+        "microprofile-jwt"
+      ],
+      "protocolMappers": [
+        {
+          "name": "realm-roles-access-token",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "consentRequired": false,
+          "config": {
+            "multivalued": "true",
+            "userinfo.token.claim": "true",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "claim.name": "realm_access.roles",
+            "jsonType.label": "String"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "admin.plateforme",
+      "email": "admin.plateforme@btptender.local",
+      "firstName": "Admin",
+      "lastName": "Plateforme",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "BtpTender2026!",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "ADMIN_PLATEFORME"
+      ]
+    },
+    {
+      "username": "admin.entreprise",
+      "email": "admin.entreprise@btptender.local",
+      "firstName": "Admin",
+      "lastName": "Entreprise",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "BtpTender2026!",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "ADMIN_ENTREPRISE"
+      ]
+    },
+    {
+      "username": "resp.marches",
+      "email": "resp.marches@btptender.local",
+      "firstName": "Responsable",
+      "lastName": "Marches",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "BtpTender2026!",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "RESP_MARCHES"
+      ]
+    }
+  ]
+}

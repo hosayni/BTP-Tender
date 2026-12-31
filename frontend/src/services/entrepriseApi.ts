@@ -1,3 +1,4 @@
+import { keycloak } from "../auth/keycloak";
 import type {
   DocumentEntreprise,
   DocumentEntreprisePayload,
@@ -12,14 +13,16 @@ export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "/api";
 
 export type AuthTokenProvider = () => string | null;
 
-let tokenProvider: AuthTokenProvider = () => null;
+let tokenProvider: AuthTokenProvider = () => keycloak.token ?? null;
 
 /**
- * Enregistre le fournisseur centralisé de jeton JWT (ex. futur adaptateur Keycloak OIDC).
+ * Enregistre le fournisseur centralisé de jeton JWT (Keycloak OIDC).
  */
 export function registerAuthTokenProvider(provider: AuthTokenProvider): void {
   tokenProvider = provider;
 }
+
+registerAuthTokenProvider(() => keycloak.token ?? null);
 
 export function buildApiHeaders(includeJsonContentType = false): Record<string, string> {
   const headers: Record<string, string> = {

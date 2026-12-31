@@ -3,8 +3,7 @@ import type {
   AppelOffreFilters,
   CreateAppelOffrePayload,
 } from "../types/appelOffre";
-
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "/api";
+import { API_BASE_URL, buildApiHeaders } from "./entrepriseApi";
 
 export async function fetchAppelsOffres(
   filters: AppelOffreFilters = {}
@@ -28,9 +27,7 @@ export async function fetchAppelsOffres(
   const url = `${API_BASE_URL}/appels-offres${queryString ? `?${queryString}` : ""}`;
 
   const response = await fetch(url, {
-    headers: {
-      Accept: "application/json",
-    },
+    headers: buildApiHeaders(),
   });
 
   if (!response.ok) {
@@ -45,10 +42,7 @@ export async function createAppelOffre(
 ): Promise<AppelOffre> {
   const response = await fetch(`${API_BASE_URL}/appels-offres`, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Accept: "application/json",
-    },
+    headers: buildApiHeaders(true),
     body: JSON.stringify(payload),
   });
 
