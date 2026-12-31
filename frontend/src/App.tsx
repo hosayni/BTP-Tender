@@ -2,8 +2,10 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Layout } from "./components/Layout";
 import { AnalyseIA } from "./pages/AnalyseIA";
 import { AppelsOffresPage } from "./pages/AppelsOffresPage";
+import { ChecklistPage } from "./pages/ChecklistPage";
 import { EntrepriseProfilPage } from "./pages/EntrepriseProfilPage";
 import { MatchingPage } from "./pages/MatchingPage";
+import { NotificationsPage } from "./pages/NotificationsPage";
 import { PlaceholderPage } from "./pages/PlaceholderPage";
 
 export function App() {
@@ -24,24 +26,8 @@ export function App() {
           <Route path="/appels-offres" element={<AppelsOffresPage />} />
           <Route path="/analyse-ia" element={<AnalyseIA />} />
           <Route path="/matching" element={<MatchingPage />} />
-          <Route
-            path="/checklist"
-            element={
-              <PlaceholderPage
-                title="Checklist de Soumission"
-                description="Suivi du dossier administratif, technique et financier avant la date limite de dépôt."
-              />
-            }
-          />
-          <Route
-            path="/notifications"
-            element={
-              <PlaceholderPage
-                title="Notifications"
-                description="Alertes de nouveaux appels d'offres pertinents et rappels d'échéances."
-              />
-            }
-          />
+          <Route path="/checklist" element={<ChecklistPage />} />
+          <Route path="/notifications" element={<NotificationsPage />} />
         </Route>
       </Routes>
     </BrowserRouter>
